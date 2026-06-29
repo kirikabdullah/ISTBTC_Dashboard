@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BTC Lab | Kontrol Paneli</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <!-- Ambient Grid Cyber Background -->
+    <div class="cyber-grid"></div>
+    <div class="glow-orb orb-blue"></div>
+    <div class="glow-orb orb-orange"></div>
+
+    <!-- Global JS Data Injection from Flask -->
+    <script>
+        window.userSession = {
+            username: "{{ session['username'] }}",
+            role: "{{ session['role'] }}",
+            name: "{{ session['name'] }}",
+            class: "{{ session['class'] or '' }}"
+        };
+    </script>
+
+    <div class="dashboard-container">
+        
+        <!-- Navigation Header -->
+        <nav class="dash-nav">
+            <div class="nav-brand">
+                <img src="/static/images/logo.png" alt="İstanbul BTC Logo" class="nav-logo-img">
+                <div>
+                    <h2>BTC LAB</h2>
+                    <p style="font-size: 0.65rem; color: var(--accent-cyan); letter-spacing: 0.5px;">Blockchain & İnovasyon</p>
+                </div>
+            </div>
+            <div class="nav-profile">
+                <div class="profile-info">
+                    <div class="profile-name">{{ session['name'] }}</div>
+                    <div class="profile-role">
+                        {% if session['role'] == 'teacher' %}
+                            Yönetici / Hoca 🛡️
+                        {% elif session['role'] == 'admin' %}
+                            Süper Yönetici 👑
+                        {% else %}
+                            Öğrenci 🎓
+                        {% endif %}
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="location.href='/logout'">
+                    Çıkış Yap <i class="fa-solid fa-power-off"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="dash-content">
+            
+            {% if session['role'] == 'teacher' %}
+            <!-- ========================================== -->
+            <!-- TEACHER DASHBOARD VIEW -->
+            <!-- ========================================== -->
+            <div class="teacher-view-wrapper" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                
+                <div class="class-tabs-container">
+                    <div class="class-tabs" id="class-tabs-list">
+                        <button class="tab-btn active" data-class="all">Tüm Sınıflar</button>
+                        <button class="tab-btn" data-class="1. Sınıf">1. Sınıf</button>
+                        <button class="tab-btn" data-class="2. Sınıf">2. Sınıf</button>
+                        <button class="tab-btn" data-class="3. Sınıf">3. Sınıf</button>
+                        <button class="tab-btn" data-class="4. Sınıf">4. Sınıf</button>
+                    </div>
+                    
+                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                        <button class="add-student-trigger" id="btn-open-task-modal" style="background: linear-gradient(135deg, var(--accent-orange), #ea580c); box-shadow: 0 4px 10px rgba(234, 88, 12, 0.15);">
+                            <i class="fa-solid fa-paper-plane"></i> Ödev/Görev Gönder
+                        </button>
+                        <button class="add-student-trigger" id="btn-open-class-modal" style="background: linear-gradient(135deg, var(--accent-cyan), #0d9488); box-shadow: 0 4px 10px rgba(13, 148, 136, 0.15);">
+                            <i class="fa-solid fa-graduation-cap"></i> Sınıf Yönetimi
+                        </button>
+                        <button class="add-student-trigger" id="btn-open-add-modal">
+                            <i class="fa-solid fa-user-plus"></i> Yeni Öğrenci Ekle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid list of students -->
+                <div class="students-grid" id="students-grid-container">
+                    <!-- Cards will be dynamically injected here via JS -->
+                    <div class="empty-notes-msg" style="grid-column: span 3; padding: 3rem;">
+                        <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 2rem; color: var(--accent-cyan); margin-bottom: 1rem;"></i>
+                        <p>Öğrenci listesi dizinden yükleniyor...</p>
+                    </div>
+                </div>
+
+                <!-- Bottom layout grid for tasks and teams -->
+                <div class="teacher-bottom-layout">
+                    <!-- Sent tasks container -->
+                    <div class="sent-tasks-section" style="margin: 0;">
+                        <h3 class="student-section-title" style="margin-bottom: 1rem;">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Gönderilen Görevler ve Ödevler
+                        </h3>
+                        <div class="sent-tasks-list-wrapper" id="teacher-sent-tasks-container">
+                            <!-- Sent tasks will be dynamically injected here via JS -->
+                            <div class="empty-notes-msg" style="padding: 2rem;">
+                                <p>Henüz gönderilmiş bir görev veya ödev bulunmamaktadır.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- MODAL: SEND TASK/ASSIGNMENT -->
+            <div class="modal-overlay" id="send-task-modal">
+                <div class="modal-card">
+                    <div class="modal-header">
+                        <h3><i class="fa-solid fa-paper-plane"></i> Ödev / Görev Gönder</h3>
+                        <button class="modal-close-btn" id="btn-close-task-modal"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form id="send-task-form" onsubmit="return false;">
+                        <div class="input-group">
+                            <label for="task-target-class">Hedef Sınıf</label>
+                            <select id="task-target-class">
+                                <option value="all">Tüm Sınıflar</option>
+                                <option value="1. Sınıf">1. Sınıf</option>
+                                <option value="2. Sınıf">2. Sınıf</option>
+                                <option value="3. Sınıf">3. Sınıf</option>
+                                <option value="4. Sınıf">4. Sınıf</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="task-type">Kart Tipi (Görünüm)</label>
+                            <select id="task-type">
+                                <option value="warning">Quiz / Kritik Ödev (Kırmızı)</option>
+                                <option value="pending">Ödev / Rapor Teslimi (Sarı)</option>
+                                <option value="info">Lab Saati / Bilgilendirme (Mavi)</option>
+                                <option value="announcement">Duyuru / Haber (Turuncu)</option>
+                                <option value="success">Başarı / Tebrik (Yeşil)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="task-title">Başlık</label>
+                            <input type="text" id="task-title" placeholder="örn: Python Quiz, Arduino Raporu" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="task-badge">Rozet / Süre</label>
+                            <input type="text" id="task-badge" placeholder="örn: 2 Gün Kaldı, Yarın 14:00" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="task-text">Görev Detayı</label>
+                            <textarea id="task-text" placeholder="Görev açıklamasını veya ödev detaylarını yazın..." rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="portal-btn" id="btn-submit-send-task" style="background: linear-gradient(135deg, var(--accent-orange), #ea580c); box-shadow: 0 4px 15px rgba(234, 88, 12, 0.2);">
+                            Görevi Sınıfa Gönder <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MODAL: ADD STUDENT -->
+            <div class="modal-overlay" id="add-student-modal">
+                <div class="modal-card">
+                    <div class="modal-header">
+                        <h3><i class="fa-solid fa-user-plus"></i> AD Kullanıcısı Ekle</h3>
+                        <button class="modal-close-btn" id="btn-close-add-modal"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form id="add-student-form" onsubmit="return false;">
+                        <div class="input-group">
+                            <label for="new-stud-name">Ad Soyad</label>
+                            <input type="text" id="new-stud-name" placeholder="örn: Abdullah Kırık" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="new-stud-username">Kullanıcı Adı (sAMAccountName)</label>
+                            <input type="text" id="new-stud-username" placeholder="örn: abdullah.kirik" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="new-stud-email">E-posta</label>
+                            <input type="email" id="new-stud-email" placeholder="örn: abdullah.kirik@btc.local" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Sınıf (birden fazla seçilebilir)</label>
+                            <div class="class-checkbox-group" id="new-stud-classes">
+                                <label class="class-checkbox-label">
+                                    <input type="checkbox" value="1. Sınıf" checked> 1. Sınıf
+                                </label>
+                                <label class="class-checkbox-label">
+                                    <input type="checkbox" value="2. Sınıf"> 2. Sınıf
+                                </label>
+                                <label class="class-checkbox-label">
+                                    <input type="checkbox" value="3. Sınıf"> 3. Sınıf
+                                </label>
+                                <label class="class-checkbox-label">
+                                    <input type="checkbox" value="4. Sınıf"> 4. Sınıf
+                                </label>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="new-stud-password">Başlangıç Şifresi</label>
+                            <input type="text" id="new-stud-password" value="Password123!" required>
+                            <span class="input-helper">Kullanıcı AD üzerinde aktif ve bu şifre ile oluşturulacaktır.</span>
+                        </div>
+                        <button type="submit" class="portal-btn" id="btn-submit-add-student">
+                            Kullanıcıyı Oluştur <i class="fa-solid fa-user-check"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MODAL: RESET PASSWORD (ADMIN MODE) -->
+            <div class="modal-overlay" id="admin-reset-modal">
+                <div class="modal-card">
+                    <div class="modal-header">
+                        <h3><i class="fa-solid fa-key"></i> Şifre Sıfırla (Admin)</h3>
+                        <button class="modal-close-btn" id="btn-close-reset-modal"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form id="admin-reset-form" onsubmit="return false;">
+                        <input type="hidden" id="reset-target-username">
+                        <div class="input-group">
+                            <label>Sıfırlanacak Kullanıcı</label>
+                            <input type="text" id="reset-target-display" readonly style="background: rgba(255,255,255,0.05); border-color: transparent;">
+                        </div>
+                        <div class="input-group">
+                            <label for="admin-new-password">Yeni Şifre</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="admin-new-password" placeholder="••••••••••••" required>
+                                <button type="button" class="toggle-password-btn" id="toggle-admin-pwd">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="portal-btn" id="btn-submit-admin-reset">
+                            Active Directory'de Şifreyi Güncelle <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MODAL: CLASS MANAGEMENT -->
+            <div class="modal-overlay" id="class-management-modal">
+                <div class="modal-card modal-large" style="max-width: 800px; width: 90%;">
+                    <div class="modal-header">
+                        <h3><i class="fa-solid fa-graduation-cap"></i> Sınıf Yönetimi</h3>
+                        <button class="modal-close-btn" id="btn-close-class-modal"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="modal-body-split">
+                        <!-- Left Panel: Class List & Add Class -->
+                        <div class="modal-split-left">
+                            <h4 class="split-title"><i class="fa-solid fa-folder-open"></i> Özel Sınıflarım</h4>
+                            
+                            <form id="create-class-form" onsubmit="return false;">
+                                <input type="text" id="new-class-name" placeholder="Sınıf Adı (örn: Veri Bilimi)" required>
+                                <button type="submit" class="portal-btn-sm" id="btn-create-class">
+                                    <i class="fa-solid fa-plus"></i> Ekle
+                                </button>
+                            </form>
+                            
+                            <div class="class-list-container" id="mgmt-class-list">
+                                <!-- Classes will be dynamically loaded here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Right Panel: Student Checkboxes for selected class -->
+                        <div class="modal-split-right" id="mgmt-students-section" style="display: none;">
+                            <div class="split-header-row">
+                                <h4 class="split-title" id="mgmt-selected-class-title"><i class="fa-solid fa-users"></i> Sınıf Öğrencileri</h4>
+                                <input type="text" id="mgmt-student-search" placeholder="Öğrenci ara...">
+                            </div>
+                            
+                            <div class="student-checklist-container" id="mgmt-student-checklist">
+                                <!-- Students checklist will be dynamically loaded here -->
+                            </div>
+                            
+                            <button class="portal-btn" id="btn-save-class-students">
+                                Öğrencileri Sınıfa Kaydet <i class="fa-solid fa-floppy-disk"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Placeholder when no class is selected -->
+                        <div class="modal-split-right-placeholder" id="mgmt-students-placeholder">
+                            <i class="fa-solid fa-circle-info" style="font-size: 2.5rem; color: var(--accent-cyan); margin-bottom: 1rem; opacity: 0.7;"></i>
+                            <p>Öğrencileri listelemek ve atamak için soldan bir özel sınıf seçin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            {% elif session['role'] == 'student' %}
+            <!-- ========================================== -->
+            <!-- STUDENT DASHBOARD VIEW -->
+            <!-- ========================================== -->
+            <div class="student-dashboard-layout">
+                
+                <!-- Welcome Widget -->
+                <div class="welcome-card">
+                    <div class="welcome-info">
+                        <h2>Hoş geldin, <span style="color: var(--accent-cyan);">{{ session['name'] }}</span>!</h2>
+                        <p>Bugün laboratuvarda neler yapacaksın? Kişisel bilgilerini ve hesap şifreni aşağıdan yönetebilirsin.</p>
+                    </div>
+                    <div class="welcome-actions" style="display: flex; gap: 1rem; align-items: center;">
+                        <button id="btn-open-minigame" class="action-btn" style="background: linear-gradient(135deg, var(--accent-magenta), #be185d); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: bold; box-shadow: 0 0 15px rgba(236, 72, 153, 0.4); animation: pulse 2s infinite;">
+                            <i class="fa-solid fa-gamepad"></i> Mini Oyunlar
+                        </button>
+                        <div class="status-indicator online">
+                            <span class="led-dot"></span> Oturum Açık / Aktif
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bugün Ne Yapmam Lazım? Actionable Tasks Section -->
+                <div class="actionable-tasks-section" style="grid-column: span 2; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                    <h3 class="student-section-title">
+                        <i class="fa-solid fa-list-check"></i> Bugün Ne Yapmam Lazım?
+                    </h3>
+                    <div class="tasks-cards-grid" id="student-tasks-container">
+                        <!-- Dynamic Tasks Cards will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Left Card: Profile Details -->
+                <div class="portal-card" style="padding: 1.5rem;">
+                    <h3 class="student-section-title" style="margin-bottom: 1rem;">
+                        <i class="fa-regular fa-id-card"></i> Hesap Bilgileri
+                    </h3>
+                    <div class="student-details" style="background: rgba(0,0,0,0.3);">
+                        <div class="detail-row">
+                            <span class="detail-lbl">Tam Adı</span>
+                            <span class="detail-val">{{ session['name'] }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-lbl">Kullanıcı Adı</span>
+                            <span class="detail-val">{{ session['username'] }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-lbl">E-posta</span>
+                            <span class="detail-val">{{ session['email'] or 'Belirtilmemiş' }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-lbl">Sınıf / Grup</span>
+                            <span class="detail-val">{{ session['class']|join(', ') if session['class'] else 'Belirtilmemiş' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Card: Password Change Form -->
+                <div class="portal-card" style="padding: 1.5rem;">
+                    <h3 class="student-section-title" style="margin-bottom: 1rem; color: var(--accent-orange);">
+                        <i class="fa-solid fa-key"></i> Şifre Değiştir
+                    </h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.4;">
+                        Active Directory şifrenizi buradan doğrudan güncelleyebilirsiniz. Şifreniz güvenlik politikası kurallarına uymalıdır.
+                    </p>
+                    
+                    <form id="student-change-pwd-form" onsubmit="return false;">
+                        <div class="input-group" style="margin-bottom: 1rem;">
+                            <label for="stud-new-pwd"><i class="fa-solid fa-lock"></i> Yeni Şifre</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="stud-new-pwd" placeholder="••••••••••••" required>
+                                <button type="button" class="toggle-password-btn" id="toggle-stud-pwd-1">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="strength-meter-container" style="margin-bottom: 1rem;">
+                            <div class="strength-bar-track">
+                                <div class="strength-bar" id="pwd-strength-bar"></div>
+                            </div>
+                            <div class="strength-label-row">
+                                <span>Şifre Gücü:</span>
+                                <span id="pwd-strength-txt" class="strength-low">Çok Zayıf</span>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-bottom: 1rem;">
+                            <label for="stud-confirm-pwd"><i class="fa-solid fa-lock"></i> Yeni Şifre Tekrar</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="stud-confirm-pwd" placeholder="••••••••••••" required>
+                                <button type="button" class="toggle-password-btn" id="toggle-stud-pwd-2">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Requirement checklist -->
+                        <div class="requirements-checklist" style="margin-bottom: 1rem; padding: 0.75rem;">
+                            <div class="req-item" id="req-length">
+                                <i class="fa-solid fa-circle-xmark status-x"></i> En az 8 karakter
+                            </div>
+                            <div class="req-item" id="req-upper">
+                                <i class="fa-solid fa-circle-xmark status-x"></i> En az bir büyük harf
+                            </div>
+                            <div class="req-item" id="req-number">
+                                <i class="fa-solid fa-circle-xmark status-x"></i> En az bir rakam
+                            </div>
+                            <div class="req-item" id="req-special">
+                                <i class="fa-solid fa-circle-xmark status-x"></i> En az bir özel karakter
+                            </div>
+                        </div>
+
+                        <button type="submit" class="portal-btn" id="btn-submit-stud-pwd" disabled style="background: linear-gradient(135deg, var(--accent-orange), #ea580c); box-shadow: 0 4px 15px rgba(234, 88, 12, 0.2);">
+                            Şifremi AD Üzerinde Güncelle <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            {% else %}
+            <!-- ========================================== -->
+            <!-- ADMIN SUPER PANEL VIEW -->
+            <!-- ========================================== -->
+            <div class="admin-panel-wrapper">
+
+                <!-- Stats Row -->
+                <div class="admin-stats-row">
+                    <div class="admin-stat-card" id="admin-stat-students">
+                        <div class="admin-stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
+                        <div class="admin-stat-info">
+                            <span class="admin-stat-number" id="stat-num-students">...</span>
+                            <span class="admin-stat-label">Öğrenci</span>
+                        </div>
+                    </div>
+                    <div class="admin-stat-card" id="admin-stat-teachers">
+                        <div class="admin-stat-icon" style="color: var(--accent-orange);"><i class="fa-solid fa-chalkboard-user"></i></div>
+                        <div class="admin-stat-info">
+                            <span class="admin-stat-number" id="stat-num-teachers">...</span>
+                            <span class="admin-stat-label">Hoca</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Two-column layout: Teachers | Students -->
+                <div class="admin-main-grid">
+
+                    <!-- Students Management -->
+                    <div class="admin-section-card">
+                        <div class="admin-section-header">
+                            <h3><i class="fa-solid fa-user-graduate"></i> Öğrenci Listesi</h3>
+                            <button class="portal-btn-sm admin-btn-add" id="btn-open-add-student-modal" style="background: linear-gradient(135deg, var(--accent-blue), #2563eb);">
+                                <i class="fa-solid fa-user-plus"></i> Öğrenci Ekle
+                            </button>
+                        </div>
+                        <div class="admin-table-wrapper" id="admin-students-list">
+                            <div class="empty-notes-msg">Yükleniyor...</div>
+                        </div>
+                    </div>
+
+                    <!-- Teachers Management -->
+                    <div class="admin-section-card">
+                        <div class="admin-section-header">
+                            <h3><i class="fa-solid fa-chalkboard-user"></i> Hoca Yönetimi</h3>
+                            <button class="portal-btn-sm admin-btn-add" id="btn-open-add-teacher-modal" style="background: linear-gradient(135deg, var(--accent-orange), #ea580c);">
+                                <i class="fa-solid fa-user-plus"></i> Hoca Ekle
+                            </button>
+                        </div>
+                        <div class="admin-table-wrapper" id="admin-teachers-list">
+                            <div class="empty-notes-msg">Yükleniyor...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- MODAL: ADD TEACHER -->
+            <div class="modal-overlay" id="add-teacher-modal">
+                <div class="modal-card" style="max-width: 440px;">
+                    <div class="modal-header">
+                        <h3><i class="fa-solid fa-user-tie"></i> Yeni Hoca Ekle</h3>
+                        <button class="modal-close-btn" id="btn-close-add-teacher-modal"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form id="add-teacher-form" onsubmit="return false;">
+                        <div class="input-group">
+                            <label for="new-teacher-username"><i class="fa-solid fa-at"></i> Kullanıcı Adı</label>
+                            <input type="text" id="new-teacher-username" placeholder="emre.yilmaz" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="new-teacher-name"><i class="fa-solid fa-signature"></i> Tam Ad</label>
+                            <input type="text" id="new-teacher-name" placeholder="Emre Yılmaz (Hoca)" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="new-teacher-email"><i class="fa-solid fa-envelope"></i> E-posta</label>
+                            <input type="email" id="new-teacher-email" placeholder="emre.yilmaz@btc.local">
+                        </div>
+                        <div class="input-group">
+                            <label for="new-teacher-password"><i class="fa-solid fa-lock"></i> Şifre</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="new-teacher-password" placeholder="Geçici şifre" required>
+                                <button type="button" class="toggle-password-btn" id="toggle-new-teacher-pwd"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="portal-btn" id="btn-submit-add-teacher" style="background: linear-gradient(135deg, var(--accent-orange), #ea580c); margin-top: 0.5rem;">
+                            Hocayı Kaydet <i class="fa-solid fa-user-check"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MODAL: ADD STUDENT -->
+            <div class="modal-overlay" id="add-student-modal">
+                <div class="modal-card" style="max-width: 440px;">
+                    <div class="modal-header">
+                        <h3><i class="fa-solid fa-user-graduate"></i> Yeni Öğrenci Ekle</h3>
+                        <button class="modal-close-btn" id="btn-close-add-student-modal"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form id="add-student-form" onsubmit="return false;">
+                        <div class="input-group">
+                            <label for="new-student-username"><i class="fa-solid fa-at"></i> Kullanıcı Adı</label>
+                            <input type="text" id="new-student-username" placeholder="ali.yilmaz" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="new-student-name"><i class="fa-solid fa-signature"></i> Tam Ad</label>
+                            <input type="text" id="new-student-name" placeholder="Ali Yılmaz" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="new-student-email"><i class="fa-solid fa-envelope"></i> E-posta</label>
+                            <input type="email" id="new-student-email" placeholder="ali.yilmaz@btc.local">
+                        </div>
+                        <div class="input-group">
+                            <label for="new-student-class"><i class="fa-solid fa-chalkboard"></i> Sınıf (İsteğe Bağlı)</label>
+                            <input type="text" id="new-student-class" placeholder="1. Sınıf">
+                        </div>
+                        <div class="input-group">
+                            <label for="new-student-password"><i class="fa-solid fa-lock"></i> Şifre</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="new-student-password" placeholder="Geçici şifre" required>
+                                <button type="button" class="toggle-password-btn" id="toggle-new-student-pwd"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="portal-btn" id="btn-submit-add-student" style="background: linear-gradient(135deg, var(--accent-blue), #2563eb); margin-top: 0.5rem;">
+                            Öğrenciyi Kaydet <i class="fa-solid fa-user-check"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MODAL: RESET PASSWORD -->
+            <div class="modal-overlay" id="admin-reset-pwd-modal">
+                <div class="modal-card" style="max-width: 400px;">
+                    <div class="modal-header">
+                        <h3><i class="fa-solid fa-key"></i> Şifre Sıfırla</h3>
+                        <button class="modal-close-btn" id="btn-close-admin-reset-pwd"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form id="admin-reset-pwd-form" onsubmit="return false;">
+                        <p id="admin-reset-target-label" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;"></p>
+                        <input type="hidden" id="admin-reset-target-username">
+                        <div class="input-group">
+                            <label for="admin-reset-new-pwd"><i class="fa-solid fa-lock"></i> Yeni Şifre</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="admin-reset-new-pwd" placeholder="••••••••" required>
+                                <button type="button" class="toggle-password-btn" id="toggle-admin-reset-pwd"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="portal-btn" id="btn-submit-admin-reset-pwd" style="background: linear-gradient(135deg, #a855f7, #7c3aed); margin-top: 0.5rem;">
+                            Şifreyi Güncelle <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <p>İstanbul BTC Lab Yönetim Sistemi &copy; 2026. Kurumsal Siber Güvenlik Altyapısı.</p>
+        </footer>
+    </div>
+
+    <!-- MODAL: MINI GAME -->
+    <div class="modal-overlay" id="minigame-modal">
+        <div class="modal-card" style="max-width: 600px;">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--accent-magenta), #be185d);">
+                <h3><i class="fa-solid fa-gamepad"></i> Mini Oyunlar</h3>
+                <button class="modal-close-btn" id="btn-close-minigame-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div id="minigame-category-select" class="modal-body" style="text-align: center; padding: 2rem;">
+                <p style="margin-bottom: 1.5rem; color: var(--text-main);">Oynamak istediğiniz kategoriyi seçin:</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <button class="action-btn btn-category-select" data-category="code" style="padding: 2rem 1rem; border-color: var(--accent-cyan); background: rgba(0,0,0,0.3);">
+                        <i class="fa-solid fa-bug" style="font-size: 2.5rem; color: var(--accent-cyan); margin-bottom: 0.5rem; display: block;"></i>
+                        <span style="font-size: 1.1rem; font-weight: bold; color: white;">Bug Avcısı</span>
+                        <span style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">(Python & C# Kod Hataları)</span>
+                    </button>
+                    <button class="action-btn btn-category-select" data-category="trivia" style="padding: 2rem 1rem; border-color: var(--accent-orange); background: rgba(0,0,0,0.3);">
+                        <i class="fa-solid fa-globe" style="font-size: 2.5rem; color: var(--accent-orange); margin-bottom: 0.5rem; display: block;"></i>
+                        <span style="font-size: 1.1rem; font-weight: bold; color: white;">Genel Kültür</span>
+                        <span style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">(Bilim, Teknoloji, Yazılım)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="minigame-question-container" class="modal-body" style="display: none; padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <span id="minigame-q-category" style="background: rgba(114, 91, 255, 0.2); color: var(--accent-cyan); padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold;">Kategori</span>
+                </div>
+                
+                <h3 id="minigame-q-text" style="color: white; margin-bottom: 1rem; font-size: 1.1rem; line-height: 1.4;">Soru Metni</h3>
+                
+                <div id="minigame-q-code-wrapper" style="display: none; margin-bottom: 1.5rem; background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+                    <pre><code id="minigame-q-code" style="color: #e2e8f0; font-family: 'Fira Code', monospace; font-size: 0.9rem;"></code></pre>
+                </div>
+                
+                <div id="minigame-options" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <!-- Options will be injected here -->
+                </div>
+            </div>
+            
+            <div id="minigame-result-container" class="modal-body" style="display: none; text-align: center; padding: 3rem 1.5rem;">
+                <div id="minigame-confetti" style="font-size: 4rem; margin-bottom: 1rem; animation: bounce 1s infinite;">🎉</div>
+                <h2 id="minigame-result-title" style="color: var(--status-green); margin-bottom: 0.5rem;">Doğru Cevap!</h2>
+                <p id="minigame-result-msg" style="color: var(--text-main); margin-bottom: 1.5rem;"></p>
+                <button class="action-btn" id="btn-minigame-back" style="background: var(--surface-light); color: white;">Geri Dön</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Custom Dashboard Logic JS -->
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

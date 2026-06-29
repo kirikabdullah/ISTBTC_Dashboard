@@ -1,0 +1,102 @@
+{
+    "istanbulbtc123": {
+        "username": "IstanbulBTC123",
+        "name": "İstanbul BTC Süper Yönetici",
+        "email": "admin@btc.local",
+        "role": "admin",
+        "class": [],
+        "password": "AdminPassword123!"
+    },
+    "abdullah.kirik": {
+        "username": "abdullah.kirik",
+        "name": "Abdullah Kırık",
+        "email": "abdullah.kirik@btc.local",
+        "role": "student",
+        "class": [
+            "1. Sınıf"
+        ],
+        "password": "StudentPassword123!",
+        "team_id": null,
+        "solved_questions": []
+    },
+    "yusuf.kaya": {
+        "username": "yusuf.kaya",
+        "name": "Yusuf Kaya",
+        "email": "yusuf.kaya@btc.local",
+        "role": "student",
+        "class": [
+            "1. Sınıf"
+        ],
+        "password": "NewPass123!",
+        "team_id": null,
+        "solved_questions": []
+    },
+    "ece.yilmaz": {
+        "username": "ece.yilmaz",
+        "name": "Ece Yılmaz",
+        "email": "ece.yilmaz@btc.local",
+        "role": "student",
+        "class": [
+            "2. Sınıf"
+        ],
+        "password": "Password123!",
+        "team_id": null,
+        "solved_questions": []
+    },
+    "merve.demir": {
+        "username": "merve.demir",
+        "name": "Merve Demir",
+        "email": "merve.demir@btc.local",
+        "role": "student",
+        "class": [
+            "2. Sınıf"
+        ],
+        "password": "Password123!",
+        "team_id": null,
+        "solved_questions": []
+    },
+    "hoca.ahmet": {
+        "username": "hoca.ahmet",
+        "name": "Ahmet Yılmaz (Hoca)",
+        "email": "ahmet.yilmaz@btc.local",
+        "role": "teacher",
+        "class": [],
+        "password": "Password123!"
+    },
+    "hoca.ayse": {
+        "username": "hoca.ayse",
+        "name": "Ayşe Kaya (Hoca)",
+        "email": "ayse.kaya@btc.local",
+        "role": "teacher",
+        "class": [],
+        "password": "Password123!"
+    },
+    "emre.akadal": {
+        "username": "emre.akadal",
+        "name": "Emre Akadal (Hoca)",
+        "email": "emre.akadal@btc.local",
+        "role": "teacher",
+        "class": [],
+        "password": "TeacherPassword123!"
+    },
+    "zeki.özen": {
+        "username": "zeki.özen",
+        "name": "Zeki Özen (Hoca)",
+        "email": "zeki.ozen@btc.local",
+        "role": "teacher",
+        "class": [],
+        "password": "TeacherPassword123!"
+    },
+    "ouz.yalcın": {
+        "username": "ouz.yalcın",
+        "name": "ouz yalçın",
+        "email": "student@btc.local",
+        "role": "student",
+        "class": [
+            "3. Sınıf"
+        ],
+        "password": "Password123!",
+        "team_id": null,
+        "solved_questions": []
+    }
+}

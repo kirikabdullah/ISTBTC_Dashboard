@@ -1,0 +1,115 @@
+{
+    "abdullah.kirik": [
+        {
+            "id": "task-1",
+            "type": "warning",
+            "icon": "fa-solid fa-triangle-exclamation",
+            "title": "Python Lab Quiz",
+            "badge": "2 Gün Kaldı",
+            "text": "Python Lab dersi kapsamında 2 gün sonra gerçekleştirilecek Quiz sınavına hazırlanın."
+        },
+        {
+            "id": "task-2",
+            "type": "pending",
+            "icon": "fa-solid fa-file-signature",
+            "title": "Arduino Raporu Eksik",
+            "badge": "Eksik Teslim",
+            "text": "Geçen haftaki Arduino lab raporunuz teslim edilmedi. Lütfen sisteme yükleyin."
+        },
+        {
+            "id": "task-3",
+            "type": "success",
+            "icon": "fa-solid fa-user-check",
+            "title": "Bu Hafta Attendance %80",
+            "badge": "Devam Durumu",
+            "text": "Tebrikler! Bu haftaki katılım oranınız %80 barajının üstünde (%85)."
+        },
+        {
+            "id": "task-4",
+            "type": "info",
+            "icon": "fa-solid fa-clock",
+            "title": "Yaklaşan Lab Saati",
+            "badge": "Yarın 14:00",
+            "text": "Mikroişlemciler laboratuvar saati yarın 14:00 - 16:00 arasında gerçekleştirilecektir."
+        },
+        {
+            "id": "task-5",
+            "type": "announcement",
+            "icon": "fa-solid fa-bullhorn",
+            "title": "Son Duyuru",
+            "badge": "Duyuru",
+            "text": "Laboratuvar girişlerinde kimlik kartı gösterme zorunluluğu getirilmiştir."
+        }
+    ],
+    "yusuf.kaya": [
+        {
+            "id": "task-y1",
+            "type": "warning",
+            "icon": "fa-solid fa-triangle-exclamation",
+            "title": "SQL Quiz",
+            "badge": "Yarın",
+            "text": "Veritabanı Yönetim Sistemleri lab saatinin son 20 dakikasında SQL Quiz yapılacaktır."
+        },
+        {
+            "id": "task-y2",
+            "type": "pending",
+            "icon": "fa-solid fa-file-signature",
+            "title": "Web Tasarım Projesi",
+            "badge": "Teslim Bekleniyor",
+            "text": "HTML/CSS projesi teslim tarihi yaklaşıyor. Dosyalarınızı ZIP olarak sisteme yükleyin."
+        },
+        {
+            "id": "task-y3",
+            "type": "info",
+            "icon": "fa-solid fa-clock",
+            "title": "Lab Rezervasyonu",
+            "badge": "Bugün 16:00",
+            "text": "Proje çalışması için ayırdığınız masa rezervasyon saati: Bugün 16:00 - 18:00."
+        }
+    ],
+    "ece.yilmaz": [
+        {
+            "id": "task-e1",
+            "type": "warning",
+            "icon": "fa-solid fa-triangle-exclamation",
+            "title": "Devre Tasarım Teslimi",
+            "badge": "1 Gün Kaldı",
+            "text": "Analog Elektronik devre çizim ödevi için son teslim tarihi yarın 23:59."
+        },
+        {
+            "id": "task-e2",
+            "type": "success",
+            "icon": "fa-solid fa-user-check",
+            "title": "Devam Oranı %95",
+            "badge": "Devam Durumu",
+            "text": "Bu dönem lab derslerine katılımınız mükemmel seviyede (%95)."
+        }
+    ],
+    "merve.demir": [
+        {
+            "id": "task-m1",
+            "type": "warning",
+            "icon": "fa-solid fa-triangle-exclamation",
+            "title": "Java Lab Quiz",
+            "badge": "3 Gün Kaldı",
+            "text": "Nesne Yönelimli Programlama lab quizi 3 gün sonra yapılacaktır."
+        },
+        {
+            "id": "task-m2",
+            "type": "pending",
+            "icon": "fa-solid fa-file-signature",
+            "title": "Ağ Raporu Eksik",
+            "badge": "Eksik Teslim",
+            "text": "Cisco Packet Tracer lab çalışması raporu henüz teslim edilmedi."
+        }
+    ],
+    "completed_tasks": {
+        "abdullah.kirik": [
+            "task-4",
+            "task-5",
+            "9d7958f8-5fd2-4f5f-beca-893159d00d10",
+            "task-3"
+        ]
+    },
+    "broadcasts": []
+}
